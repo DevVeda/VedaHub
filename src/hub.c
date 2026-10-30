@@ -38,6 +38,7 @@ EMBED(hub_js, "web/hub.js");
 EMBED(common_css, "web/common.css");
 EMBED(lib_js, "web/lib.js");
 EMBED(ra_js, "web/ra.js");
+EMBED(icons_js, "web/icons.js");
 EMBED(icon_png, "assets/icon0.png");
 
 static const struct asset assets[] = {
@@ -47,6 +48,7 @@ static const struct asset assets[] = {
   { "/common.css", "text/css; charset=utf-8", common_css, common_css_end },
   { "/lib.js", "text/javascript; charset=utf-8", lib_js, lib_js_end },
   { "/ra.js", "text/javascript; charset=utf-8", ra_js, ra_js_end },
+  { "/icons.js", "text/javascript; charset=utf-8", icons_js, icons_js_end },
 };
 #define NASSETS (sizeof assets / sizeof *assets)
 

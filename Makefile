@@ -28,7 +28,7 @@ SHARED  := build/cacert.pem build/langs.h $(LANGS) web/common.css web/lib.js
 
 all: build/vedahub.elf build/vedahub-test.elf
 
-build/vedahub.elf: src/hub.c $(COMMON) $(HEADERS) $(SHARED) web/hub.html web/hub.css web/hub.js web/ra.js assets/icon0.png
+build/vedahub.elf: src/hub.c $(COMMON) $(HEADERS) $(SHARED) web/hub.html web/hub.css web/hub.js web/ra.js web/icons.js assets/icon0.png
 	$(CC) $(CFLAGS) src/hub.c $(COMMON) -o $@ $(LDLIBS)
 
 build/vedahub-test.elf: src/test_app.c $(COMMON) $(HEADERS) $(SHARED) web/test.html web/test.js assets/icon_test.png

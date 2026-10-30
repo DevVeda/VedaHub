@@ -16,7 +16,7 @@ The page also uses:
 
 | Component | License | Use |
 |---|---|---|
-| [Tabler Icons](https://tabler.io/icons) (webfont, loaded from jsDelivr) | [MIT](https://github.com/tabler/tabler-icons/blob/main/LICENSE) | UI icons |
+| [Tabler Icons](https://tabler.io/icons) (SVG paths in `web/icons.js`) | [MIT](https://github.com/tabler/tabler-icons/blob/main/LICENSE) | UI icons |
 | Color palettes: [Rosé Pine](https://rosepinetheme.com), [Catppuccin](https://catppuccin.com), [Nord](https://www.nordtheme.com), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Everforest](https://github.com/sainnhe/everforest), [Gruvbox](https://github.com/morhetz/gruvbox) | MIT (Tokyo Night: Apache-2.0) | Theme colors (values only) |
 
 The libraries come prebuilt with the ps5-payload-sdk; their full license texts ship with their sources at the links above.

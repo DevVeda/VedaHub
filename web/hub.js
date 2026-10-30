@@ -1,5 +1,5 @@
 // Shell XMB del hub: barra de categorías (carrusel), columna de elementos, panel de detalle y foco.
-// Nombres: CLAUDE.md, "Glosario de UI". Referencia: design/mockup.html. Usa lib.js y ra.js; textos en web/lang.
+// Nombres: CLAUDE.md, "Glosario de UI". Referencia: design/mockup.html. Usa lib.js, icons.js y ra.js; textos en web/lang.
 
 const P = {
   'Rosé Pine': { bg: '#191724', pn: '#26233a', ln: '#35314f', tx: '#e0def4', mu: '#908caa', ac: '#c4a7e7', a2: '#eb6f92' },
@@ -35,7 +35,7 @@ let ov = null, raMsg = ''; // overview de RA (null = sin cargar) y último error
 const soon = text => `<div class=title>${esc(t('soon'))}</div><p class=m>${esc(text)}</p>`;
 
 const raItem = {
-  i: 'ti-trophy', n: () => 'RetroAchievements',
+  i: 'trophy', n: () => 'RetroAchievements',
   render: () => !st.user ? ra.login(raMsg) : !st.key ? ra.key(raMsg) : ra.overview(st.user, ov),
   bind() {
     const login = $('login-form'), key = $('key-form');
@@ -66,22 +66,22 @@ async function loadOverview(refresh) {
 }
 
 const C = [
-  { n: 'c_social', i: 'ti-users', it: [raItem,
-    { i: 'ti-brand-discord', n: () => 'Discord', render: () => soon(t('soon_discord')) },
-    { i: 'ti-world', n: () => 'Pretendo', render: () => soon(t('soon_pretendo')) }] },
-  { n: 'c_play', i: 'ti-device-gamepad-2', it: [['ti-list', 'rooms'], ['ti-plus', 'host'], ['ti-key', 'code'], ['ti-home-signal', 'lan']]
+  { n: 'c_social', i: 'users', it: [raItem,
+    { i: 'brand-discord', n: () => 'Discord', render: () => soon(t('soon_discord')) },
+    { i: 'world', n: () => 'Pretendo', render: () => soon(t('soon_pretendo')) }] },
+  { n: 'c_play', i: 'device-gamepad-2', it: [['list', 'rooms'], ['plus', 'host'], ['key', 'code'], ['home-signal', 'lan']]
     .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_play')) })) },
-  { n: 'c_servers', i: 'ti-server', it: [['ti-shield-check', 'relay'], ['ti-plus', 'add']]
+  { n: 'c_servers', i: 'server', it: [['shield-check', 'relay'], ['plus', 'add']]
     .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_servers')) })) },
-  { n: 'c_settings', i: 'ti-settings', it: [
-    { i: 'ti-palette', n: () => t('theme'),
+  { n: 'c_settings', i: 'settings', it: [
+    { i: 'palette', n: () => t('theme'),
       render: () => `<div class=title>${esc(t('theme'))}</div><div class=pg>` + Object.entries(P).map(([n, v]) =>
         `<button class="pc f${n == pal ? ' on' : ''}" data-p="${esc(n)}" style="background:${v.bg};color:${v.tx}">${esc(n)}` +
         `<span>${[v.pn, v.ac, v.a2, v.mu].map(x => `<i style="background:${x}"></i>`).join('')}</span></button>`).join('') + '</div>' },
-    { i: 'ti-layout-navbar', n: () => t('start_tab'),
+    { i: 'layout-navbar', n: () => t('start_tab'),
       render: () => `<div class=title>${esc(t('start_tab'))}</div>` + [...C.map((x, j) => [String(j), t(x.n)]), ['last', t('last')]]
         .map(([v, label]) => `<div class="r f radio${pref.get('start', '0') == v ? ' on' : ''}" data-v="${v}"><i class=dot></i><span class=grow>${esc(label)}</span></div>`).join('') },
-    { i: 'ti-code', n: () => t('apps'),
+    { i: 'code', n: () => t('apps'),
       render: () => `<div class=title>${esc(t('apps'))}</div><p class=m>${esc(t('apps_help'))}</p>` +
         ['/session?u=<id>', 'POST /dorequest', '/badge?u=<badge>', '/cheats?f=<file>.cht'].map(x => `<div class=r><code>${esc(x)}</code></div>`).join('') },
   ] },
@@ -108,17 +108,18 @@ const slot = j => { const d = (j - c + N) % N; return d == N - 1 ? -1 : d; };
 function focusCat(dir) {
   const cw = 7 * .9 * em(), x0 = 6.5 * em() - cw / 2; // centrada sobre la columna de elementos (13em)
   [...strip.children].forEach((el, j) => {
-    const d = slot(j), jump = el._d != null && Math.abs(d - el._d) > 1;
+    const d = slot(j), first = el._d == null, jump = !first && Math.abs(d - el._d) > 1;
     el._d = d;
-    if (jump) el.style.transition = 'none';
-    el.style.setProperty('--x', x0 + d * cw + 'px');
-    if (jump) { el.offsetWidth; el.style.transition = ''; anim(el, [{ opacity: 0 }, { opacity: d < 0 ? .2 : .5 }], 300); }
+    if (first || jump) el.style.transition = 'none'; // primera vez o salto de extremo a extremo: sin deslizar
+    el.style.transform = `translateX(${x0 + d * cw}px) scale(${d == 0 ? 1.12 : .88})`; // directo: WebKit viejo no anima var() en transform
+    if (first || jump) { el.offsetWidth; el.style.transition = ''; }
+    if (jump) anim(el, [{ opacity: 0 }, { opacity: d < 0 ? .2 : .5 }], 300);
     el.classList.toggle('on', d == 0);
     el.style.opacity = d < 0 ? .2 : '';
   });
   pref.set('last', c);
   k = 0;
-  list.innerHTML = C[c].it.map((x, j) => `<div class=it data-j=${j}><i class="ti ${x.i}" aria-hidden=true></i>${esc(x.n())}</div>`).join('');
+  list.innerHTML = C[c].it.map((x, j) => `<div class=it data-j=${j}>${ico(x.i)}${esc(x.n())}</div>`).join('');
   if (dir) anim(list, [{ opacity: 0, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }], 380);
   focusItem();
 }
@@ -275,7 +276,7 @@ async function start() {
   setPal(pref.get('theme', 'Rosé Pine'));
   const s = pref.get('start', '0');
   c = s == 'last' ? +pref.get('last', 0) % N : +s % N || 0;
-  strip.innerHTML = C.map((x, j) => `<button class=cat data-j=${j}><i class="ti ${x.i}" aria-hidden=true></i>${esc(t(x.n))}</button>`).join('');
+  strip.innerHTML = C.map((x, j) => `<button class=cat data-j=${j}>${ico(x.i)}${esc(t(x.n))}</button>`).join('');
   showTop();
   focusCat(0);
   setZone('list');
