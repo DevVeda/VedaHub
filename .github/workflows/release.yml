@@ -1,0 +1,43 @@
+# Push a tag (git tag v1.1.0 && git push origin v1.1.0): builds vedahub.elf and vedahub-test.elf and attaches
+# them to that tag's GitHub release (created as a draft if missing), plus the Payload Manager catalog:
+# repo.json (this version, its SHA-256) and icons.json. Users add
+# https://github.com/DevVeda/VedaHub/releases/latest/download/repo.json once; it follows the latest published release.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: toolchain
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 pkg-config
+          # ps5-payload-sdk with the PacBrew libraries (curl, openssl), pinned
+          curl -fsSL -o sdk.tar.gz https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/v0.41.1/ps5-payload-dev.tar.gz
+          echo "e811bc2e4676c5bb7f80a8fe928d2985dce599996a5ca6b54da3e72699287887  sdk.tar.gz" | sha256sum -c
+          mkdir -p "$HOME/sdk" && tar -xzf sdk.tar.gz -C "$HOME/sdk" && rm sdk.tar.gz
+          echo "PS5_PAYLOAD_SDK=$(dirname "$(dirname "$(find "$HOME/sdk" -path '*/toolchain/prospero.mk' | head -1)")")" >> "$GITHUB_ENV"
+          echo "LLVM_CONFIG=/usr/bin/llvm-config-18" >> "$GITHUB_ENV"
+      - run: make
+      - run: make test
+      - name: payload manager catalog
+        run: |
+          jq -n --arg v "$GITHUB_REF_NAME" --arg d "$(date -u +%F)" --arg sum "$(sha256sum build/vedahub.elf | cut -d' ' -f1)" '{
+            name: "Veda Hub", icons_url: "icons.json",
+            payloads: [{ id: "vedahub", name: "Veda Hub", filename: "vedahub.elf",
+              url: "https://github.com/DevVeda/VedaHub/releases/download/\($v)/vedahub.elf",
+              version: $v, last_update: $d, checksum: $sum, category: "Social",
+              description: "RetroAchievements session for all your homebrew apps, social integrations and online link play for GB, GBC and GBA.",
+              author: "DevVeda", icon_key: "vedahub", source: "https://github.com/DevVeda/VedaHub",
+              details_url: "https://github.com/DevVeda/VedaHub#readme" }]
+          }' > build/repo.json
+      - name: upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Veda Hub $GITHUB_REF_NAME" --notes ""
+          gh release upload "$GITHUB_REF_NAME" build/vedahub.elf build/vedahub-test.elf build/repo.json pldmgr/icons.json --clobber

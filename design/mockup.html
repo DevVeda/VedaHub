@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang=es>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Veda Hub mockup</title>
+<link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<!-- Mockup de referencia de la UI (XMB). Nombres de cada parte: ver CLAUDE.md, "Glosario de UI". -->
+<style>
+body{margin:0;padding:24px;background:#111;font:14px/1.4 system-ui,sans-serif}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#191724}
+@property --pn{syntax:'<color>';inherits:true;initial-value:#26233a}
+@property --ln{syntax:'<color>';inherits:true;initial-value:#35314f}
+@property --tx{syntax:'<color>';inherits:true;initial-value:#e0def4}
+@property --mu{syntax:'<color>';inherits:true;initial-value:#908caa}
+@property --ac{syntax:'<color>';inherits:true;initial-value:#c4a7e7}
+@property --a2{syntax:'<color>';inherits:true;initial-value:#eb6f92}
+.tv{--e:cubic-bezier(.22,.9,.24,1);max-width:900px;margin:auto;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--tx);font-size:13px;padding:14px 18px;box-sizing:border-box;transition:--bg .5s,--pn .5s,--ln .5s,--tx .5s,--mu .5s,--ac .5s,--a2 .5s;outline:none}
+.tv .top{display:flex;align-items:center;gap:10px;color:var(--mu);margin-bottom:10px}
+.track{overflow:hidden;height:72px;position:relative}
+.strip{position:absolute;inset:0}
+.cat{all:unset;cursor:pointer;position:absolute;left:0;top:0;width:96px;text-align:center;padding-top:6px;color:var(--mu);font-size:12px;opacity:.5;transform:translateX(var(--x)) scale(.88);transition:transform .45s var(--e),opacity .45s,color .3s;will-change:transform}
+.cat i{font-size:26px;display:block;margin-bottom:2px;transition:color .3s}
+.cat.on{opacity:1;transform:translateX(var(--x)) scale(1.12);color:var(--tx)}
+.det{outline:2px solid transparent;transition:outline-color .25s}
+.tv.indet .det{outline-color:var(--ac)}
+.tv.indet .it.on{box-shadow:none;background:none}
+.tv{position:relative}
+.top span{white-space:nowrap}
+.addr{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,monospace;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--pn);color:var(--mu)}
+.f{border-radius:6px;transition:background .2s,box-shadow .2s}
+.det .r.f{padding:6px 8px;margin:0 -8px}
+.f.foc{background:var(--bg);box-shadow:inset 0 0 0 2px var(--ac)}
+.pc.f.foc{box-shadow:inset 0 0 0 2px var(--tx)}
+.pill{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--bg);color:var(--ac)}
+.f.foc .pill{background:var(--ac);color:var(--bg)}
+.ov{color:var(--ac);white-space:nowrap}
+.ov:before{content:'‹ ';color:var(--mu)}.ov:after{content:' ›';color:var(--mu)}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bt{all:unset;cursor:pointer;padding:6px 12px;border:1px solid var(--ln);color:var(--tx)}
+.radio i.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mu);flex:none}
+.radio.on i.dot{border-color:var(--ac);background:var(--ac)}
+#toast{position:absolute;left:50%;bottom:40px;transform:translate(-50%,10px);opacity:0;background:var(--ac);color:var(--bg);padding:6px 14px;border-radius:8px;transition:opacity .25s,transform .25s var(--e);pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.cat.on i{color:var(--ac)}
+.cols{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;margin-top:6px}
+.iwin{height:330px;overflow:hidden;position:relative}
+.ilist{position:absolute;inset:0 0 auto 0;transition:transform .35s var(--e);will-change:transform}
+.it{display:flex;gap:8px;align-items:center;height:32px;padding:0 8px;border-radius:6px;cursor:pointer;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .35s,background .25s,color .25s,transform .35s var(--e);transform-origin:left center}
+.it i{font-size:16px;flex:none}
+.it.on{background:var(--pn);color:var(--tx);transform:scale(1.04);box-shadow:inset 2px 0 0 var(--ac)}
+.it.on i{color:var(--ac)}
+.det{background:var(--pn);border-radius:10px;padding:12px 14px;height:330px;overflow:auto;box-sizing:border-box}
+.r{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}
+.r:first-of-type{border-top:0}
+.m{color:var(--mu)}.sm{font-size:11px;color:var(--mu)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}
+.av{width:64px;height:64px;border-radius:10px;border:2px solid var(--ac);background:var(--pn);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ac)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.tiles div{background:var(--bg);border-radius:8px;padding:6px;text-align:center}
+.tiles b{display:block;font-size:16px;font-weight:500;color:var(--ac)}
+.np{border-left:3px solid var(--ac);background:var(--bg);padding:6px 10px;margin-bottom:10px}
+.h{font-size:11px;color:var(--mu);margin:12px 0 4px}
+.img{width:30px;height:30px;border-radius:5px;flex:none;background:var(--ln)}
+.pb{height:3px;border-radius:2px;background:var(--ln);margin-top:3px}.pb i{display:block;height:100%;border-radius:2px;background:var(--ac);transform-origin:left;animation:grow .8s var(--e) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{all:unset;cursor:pointer;border-radius:8px;padding:8px;border:1px solid var(--ln);font-size:12px;transition:transform .2s var(--e)}
+.pc:hover{transform:translateY(-2px)}
+.pc.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.pc span{display:flex;margin-top:6px}.pc span i{flex:1;height:14px}
+@media (prefers-reduced-motion:reduce){.tv *,.tv{transition:none!important;animation:none!important}}
+</style>
+<h2 class="sr-only">Mockup XMB de Veda Hub: barra de categorías anclada a la izquierda, columna de elementos, panel de detalle y paletas en Ajustes, Tema.</h2>
+<div class="tv" id="tv" tabindex="0">
+<div class="top"><span style="color:var(--tx);font-weight:500;font-size:15px">Veda<span style="color:var(--ac)">Hub</span></span><span class="addr" title="Abre esta dirección desde otro dispositivo de tu red"><i class="ti ti-world" aria-hidden="true"></i> http://192.168.0.211:8045</span><span style="flex:1"></span><span>Perfil: Player · NAT abierto · 21:40</span></div>
+<div class="track"><div class="strip" id="strip"></div></div>
+<div class="cols"><div class="iwin"><div class="ilist" id="items"></div></div><div class="det" id="det"></div></div>
+<div class="sm" id="hint" style="margin-top:10px;text-align:center"></div>
+<div id="toast"></div>
+</div>
+<script>
+const P={
+'Rosé Pine':{bg:'#191724',pn:'#26233a',ln:'#35314f',tx:'#e0def4',mu:'#908caa',ac:'#c4a7e7',a2:'#eb6f92'},
+'Catppuccin Mocha':{bg:'#1e1e2e',pn:'#313244',ln:'#45475a',tx:'#cdd6f4',mu:'#a6adc8',ac:'#cba6f7',a2:'#f5c2e7'},
+'Vino':{bg:'#1a1418',pn:'#2a1f26',ln:'#3d2d37',tx:'#ece2e8',mu:'#a8939f',ac:'#c06b8c',a2:'#c3a6d6'},
+'Ciruela':{bg:'#17131c',pn:'#251e2d',ln:'#382e44',tx:'#e8e1ef',mu:'#9d91aa',ac:'#a98bd6',a2:'#d18aa5'},
+'Nord':{bg:'#2e3440',pn:'#3b4252',ln:'#4c566a',tx:'#eceff4',mu:'#a3adbf',ac:'#88c0d0',a2:'#b48ead'},
+'Tokyo Night':{bg:'#1a1b26',pn:'#24283b',ln:'#363b54',tx:'#c0caf5',mu:'#8a91b4',ac:'#7aa2f7',a2:'#bb9af7'},
+'Everforest':{bg:'#232a2e',pn:'#2d353b',ln:'#3d484d',tx:'#d3c6aa',mu:'#9da9a0',ac:'#a7c080',a2:'#e69875'},
+'Gruvbox':{bg:'#282828',pn:'#32302f',ln:'#45403d',tx:'#ebdbb2',mu:'#a89984',ac:'#fabd2f',a2:'#fe8019'},
+'Rosé Pine Dawn (claro)':{bg:'#faf4ed',pn:'#fffaf3',ln:'#e8dfd6',tx:'#575279',mu:'#797593',ac:'#907aa9',a2:'#b4637a'}};
+const RA=`<div class="hero"><div class="av">P</div><div><div class="sm">Miembro desde 2019</div><div style="font-size:20px;font-weight:500">Player</div><div class="m" style="font-style:italic">"Un logro más y me duermo"</div></div></div>
+<div class="tiles"><div><b>12,480</b><span class="sm">Hardcore</span></div><div><b>1,920</b><span class="sm">RetroPoints</span></div><div><b>#3,104</b><span class="sm">Top 4%</span></div></div>
+<div class="np"><div class="sm">Jugando ahora</div>Pokémon Esmeralda · Ruta 119, 5 medallas</div>
+<div class="h">Premios</div><div class="tiles" style="margin:0"><div><b>7</b><span class="sm">Masterizados</span></div><div><b>12</b><span class="sm">Superados</span></div><div><b>3</b><span class="sm">Completados</span></div></div>
+<div class="h">Jugados recientemente</div>`+[['Pokémon Esmeralda',12,48],['Mario Kart Super Circuit',30,55],['Zelda: Minish Cap',41,80],['Tetris DX',9,20]].map(g=>`<div class="r"><div class="img"></div><div style="flex:1;min-width:0">${g[0]}<div class="sm">${g[1]} / ${g[2]} logros</div><div class="pb"><i style="width:${Math.round(g[1]/g[2]*100)}%"></i></div></div></div>`).join('')+
+`<div class="h">Últimos logros</div>`+[['Coleccionista de medallas','Esmeralda · 10 pts','hace 2 h'],['Vuelta perfecta','Mario Kart SC · 25 pts','ayer'],['Kinstones x20','Minish Cap · 5 pts','hace 3 d']].map(a=>`<div class="r"><div class="img"></div><div style="flex:1"><span style="color:var(--ac)">${a[0]}</span><div class="sm">${a[1]}</div></div><span class="sm">${a[2]}</span></div>`).join('')+
+`<div class="h">Logro de la semana</div><div class="r"><div class="img"></div><div style="flex:1">Sin daño en el templo<div class="sm">Zelda: Minish Cap · Desbloqueado ✓</div></div></div>
+<div class="h">Quiero jugar</div><div class="r"><div class="img"></div><div style="flex:1">Golden Sun<div class="sm">GBA · 92 logros</div></div></div>`;
+const S=[['Mario Kart SC','Veda Relay','Amigos','2/4'],['Esmeralda · batalla','LAN','Pública','1/2'],['Tetris DX','Veda Relay','Pública','1/2'],['Rojo Fuego · intercambio','Server de Leo','Código','1/2']];
+// Contenido del panel de detalle. Todo lo enfocable lleva la clase .f (ver CLAUDE.md, "Zonas de foco").
+// ponytail: estado del mockup solo en memoria (ST); en la app real va por perfil PS5.
+const ST={},OPTS={};
+const H=t=>`<div style="font-weight:500;margin-bottom:6px">${t}</div>`;
+const I=a=>a.map(l=>`<div class="r m">${l}</div>`).join('');
+const A=(t,s,b)=>`<div class="r f" data-a="${b}: ${t}"><span style="flex:1;min-width:0">${t}${s?`<div class="sm">${s}</div>`:''}</span><span class="pill">${b}</span></div>`;
+const B=a=>`<div class="btns">`+a.map(b=>`<button class="bt f" data-a="${b}">${b}</button>`).join('')+`</div>`;
+const O=(k,t,s,v)=>{OPTS[k]=v;return `<div class="r f opt" data-k="${k}"><span style="flex:1">${t}${s?`<div class="sm">${s}</div>`:''}</span><span class="ov">${v[ST[k]??0]}</span></div>`};
+const R=(g,v)=>{ST[g]??=v[0];return v.map(x=>`<div class="r f radio ${ST[g]==x?'on':''}" data-g="${g}" data-v="${x}"><i class="dot"></i><span style="flex:1">${x}</span></div>`).join('')};
+const RAF=RA.replaceAll('class="r"','class="r f" data-a="Ver logros"');
+const C=[
+{n:'Social',i:'ti-users',it:[['ti-trophy','RetroAchievements',()=>RAF],
+ ['ti-user-heart','Amigos · 4',()=>H('Amigos online')+A('Leo','Mario Kart SC · sala abierta','Unirse')+A('Ana','Rojo Fuego · intercambio','Pedir acceso')+A('Sam','En el menú','Invitar')+A('Kai','Tetris DX','Invitar')],
+ ['ti-mail','Invitaciones · 1',()=>H('Invitaciones')+I(['Leo te invita a Mario Kart Super Circuit · P2P · 2/4'])+B(['Aceptar','Rechazar','Bloquear a Leo'])],
+ ['ti-brand-discord','Discord',()=>H('Discord')+I(['Próximamente: presencia "Jugando a…"'])],
+ ['ti-world','Pretendo',()=>H('Pretendo')+I(['Próximamente: amigos y presencia'])]]},
+{n:'Jugar online',i:'ti-device-gamepad-2',it:[
+ ['ti-list','Salas',()=>H('Salas · todas tus fuentes')+S.map(s=>A(s[0],`${s[1]} · ${s[3]} · ${s[2]}`,s[2]=='Código'?'Pedir acceso':'Unirse')).join('')],
+ ['ti-plus','Hostear',()=>H('Hostear partida')+O('hj','Juego','Detectado del ROM',['Pokémon Esmeralda'])+O('hd','Dónde','Modo de conexión',['P2P','LAN','Veda Relay','Server de Leo'])+O('hv','Quién la ve','Visibilidad',['Amigos','Pública','Código'])+O('hp','Jugadores','',['2','3','4'])+B(['Crear sala'])],
+ ['ti-key','Unirse con código',()=>H('Unirse con código')+I(['Código VEDA-XXXX o QR de invitación'])+B(['Escribir código','Escanear QR'])],
+ ['ti-home-signal','En tu red',()=>H('En tu red (LAN)')+A('PS5 de Ana','192.168.0.40 · Esmeralda · 1/2','Unirse')]]},
+{n:'Servidores',i:'ti-server',it:[
+ ['ti-shield-check','Veda Relay',()=>H('Veda Relay (oficial)')+I(['relay.vedahub.net','Verificado · 3 regiones · 12 salas públicas'])+O('vr','Región','',['Auto','Europa','América','Asia'])+B(['Ver salas','Probar latencia'])],
+ ['ti-fingerprint','Server de Leo',()=>H('Server de Leo')+I(['leo.duckdns.org:7420','Huella fijada SHA256:9f2c…','2 salas'])+B(['Ver salas','Renombrar','Olvidar'])],
+ ['ti-alert-triangle','192.168.0.40',()=>H('Huella cambió')+I(['No coincide con la guardada.','Antes: SHA256:41ab… · ahora: SHA256:d07e…'])+B(['Mantener bloqueado','Aceptar nueva huella','Eliminar'])],
+ ['ti-plus','Añadir',()=>H('Añadir servidor')+I(['Dirección:puerto o invitación QR'])+B(['Escribir dirección','Escanear QR'])]]},
+{n:'Ajustes',i:'ti-settings',it:[
+ ['ti-palette','Tema',()=>H('Tema · paleta')+`<div class="pg">`+Object.entries(P).map(([n,v])=>`<button class="pc f ${n==pal?'on':''}" data-p="${n}" style="background:${v.bg};color:${v.tx}">${n}<span>${[v.pn,v.ac,v.a2,v.mu].map(x=>`<i style="background:${x}"></i>`).join('')}</span></button>`).join('')+`</div>`],
+ ['ti-layout-navbar','Pestaña al iniciar',()=>H('Pestaña al iniciar')+R('start',['Social','Jugar online','Servidores','Última usada'])],
+ ['ti-eye','Privacidad',()=>H('Privacidad · por perfil')+O('pp','Quién ve a qué juego','RA · Discord · Pretendo',['Amigos','Nadie','Todos'])+O('pi','Quién puede invitarme','',['Amigos','Nadie','Todos'])+O('ip','Mostrar mi IP en P2P','Si no, se usa relay',['Solo amigos','Nunca'])],
+ ['ti-shield-lock','Seguridad',()=>H('Seguridad')+O('sw','Acceso web desde otros dispositivos','',['PIN','Solo consola','Abierto en LAN'])+O('sh','Salas que hosteo','',['Aprobar','Contraseña','Abiertas'])+A('Bloqueados','2 usuarios','Gestionar')+B(['Cambiar PIN'])],
+ ['ti-code','Para apps',()=>H('API local')+I(['/session · /dorequest · /badge · /cheats','/presence · /lobby/* · /invite'])]]}];
+let c=0,k=0,pal='Rosé Pine';
+const tv=document.getElementById('tv'),strip=document.getElementById('strip'),list=document.getElementById('items'),det=document.getElementById('det'),hint=document.getElementById('hint'),toastEl=document.getElementById('toast');
+// CAT_X: la categoría activa queda centrada sobre la columna de elementos (170 px). ANCHOR: fila fija del foco.
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,IH=32,ANCHOR=2,CW=96,CAT_X=85-CW/2;
+const anim=(el,kf,ms)=>RM||el.animate(kf,{duration:ms,easing:'cubic-bezier(.22,.9,.24,1)'});
+const bounce=(el,x,y)=>anim(el,[{translate:'0 0'},{translate:`${x}px ${y}px`},{translate:'0 0'}],200);
+function setPal(n){pal=n;for(const[a,v]of Object.entries(P[n]))tv.style.setProperty('--'+a,v)}
+let tt;function toast(t){toastEl.textContent=t+' (mock)';toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1400)}
+strip.innerHTML=C.map((x,j)=>`<button class="cat" data-j="${j}"><i class="ti ${x.i}" aria-hidden="true"></i>${x.n}</button>`).join('');
+const cats=[...strip.children];
+function buildItems(dir){list.innerHTML=C[c].it.map((x,j)=>`<div class="it" data-j="${j}"><i class="ti ${x[0]}" aria-hidden="true"></i>${x[1]}</div>`).join('');
+if(dir)anim(list,[{opacity:0,translate:`${dir*24}px 0`},{opacity:1,translate:'0 0'}],380)}
+function focusItem(){[...list.children].forEach((el,j)=>{el.classList.toggle('on',j==k);el.style.opacity=j==k?1:Math.max(.25,1-Math.abs(j-k)*.18)});
+list.style.transform=`translateY(${(ANCHOR-k)*IH}px)`;
+det.innerHTML=C[c].it[k][2]();det.scrollTop=0;anim(det,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300)}
+// Carrusel: cada categoría se coloca por su distancia circular a la activa (-1 = la anterior, a la izquierda).
+// La que salta de un extremo al otro se recoloca sin transición y entra con un fundido.
+const N=C.length,slot=j=>{const d=(j-c+N)%N;return d==N-1?-1:d};
+function focusCat(dir){cats.forEach((el,j)=>{const d=slot(j),prev=el._d;el._d=d;
+  if(prev!=null&&Math.abs(d-prev)>1){el.style.transition='none';el.style.setProperty('--x',CAT_X+d*CW+'px');el.offsetWidth;el.style.transition='';anim(el,[{opacity:0},{opacity:d<0?.2:.5}],300)}
+  else el.style.setProperty('--x',CAT_X+d*CW+'px');
+  el.classList.toggle('on',d==0);el.style.opacity=d<0?.2:''});
+  k=0;buildItems(dir);focusItem()}
+// Zonas de foco: 'list' (columna) o 'det' (panel de detalle). En 'det' se navega entre los .f por posición en pantalla.
+let zone='list',fi=0;
+const fs=()=>[...det.querySelectorAll('.f')],cur=()=>fs()[fi];
+function setZone(z){zone=z;tv.classList.toggle('indet',z=='det');fs().forEach(x=>x.classList.remove('foc'));
+  if(z=='det'&&fs().length){const on=fs().findIndex(x=>x.matches('.pc.on,.radio.on'));fi=Math.max(0,on);mark()}
+  updHint()}
+function updHint(){const e=zone=='det'&&cur();
+  hint.textContent=zone=='list'?'← → categoría · ↑ ↓ elemento · ✕ (Enter) abrir'
+   :!e?'↑ ↓ desplazar · ○ (Esc) volver'
+   :e.matches('.opt')?'↑ ↓ moverse · ← → cambiar valor · ○ (Esc) volver'
+   :'Flechas: moverse · ✕ (Enter) elegir · ○ (Esc) volver'}
+function mark(){fs().forEach((x,j)=>x.classList.toggle('foc',j==fi));const e=cur();
+  if(fi==0)det.scrollTop=0;
+  const r=e.getBoundingClientRect(),d=det.getBoundingClientRect();
+  if(r.top<d.top+8)det.scrollTop-=d.top+8-r.top;else if(r.bottom>d.bottom-8)det.scrollTop+=r.bottom-d.bottom+8;updHint()}
+// Navegación espacial: el .f más cercano en la dirección pedida (la desviación lateral pesa x3).
+function near(dx,dy){const a=cur().getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=-1,bs=1e9;
+  fs().forEach((e,j)=>{if(j==fi)return;const b=e.getBoundingClientRect(),ex=b.left+b.width/2-ax,ey=b.top+b.height/2-ay,main=dx?ex*dx:ey*dy;
+    if(main<=1)return;const s=main+3*(dx?Math.abs(ey):Math.abs(ex));if(s<bs){bs=s;best=j}});return best}
+function cycle(e,d){const k=e.dataset.k,v=OPTS[k];if(v.length<2)return bounce(e,d*4,0);ST[k]=((ST[k]??0)+d+v.length)%v.length;
+  const o=e.querySelector('.ov');o.textContent=v[ST[k]];anim(o,[{opacity:0,translate:`${d*8}px 0`},{opacity:1,translate:'0 0'}],200)}
+function activate(e){
+  if(e.matches('.pc')){setPal(e.dataset.p);fs().forEach(x=>x.classList.toggle('on',x===e))}
+  else if(e.matches('.radio')){ST[e.dataset.g]=e.dataset.v;det.querySelectorAll(`.radio[data-g="${e.dataset.g}"]`).forEach(x=>x.classList.toggle('on',x===e))}
+  else if(e.matches('.opt'))cycle(e,1);
+  else toast(e.dataset.a)}
+strip.onclick=e=>{const b=e.target.closest('.cat');if(b&&+b.dataset.j!=c){const d=slot(+b.dataset.j)<0?-1:1;c=+b.dataset.j;setZone('list');focusCat(d)}};
+list.onclick=e=>{const b=e.target.closest('.it');if(b){k=+b.dataset.j;setZone('list');focusItem()}};
+det.onclick=e=>{const b=e.target.closest('.f');if(!b)return;if(zone!='det')setZone('det');fi=fs().indexOf(b);mark();activate(b)};
+tv.onkeydown=e=>{const key=e.key;
+  if(['Escape','Backspace'].includes(key)){e.preventDefault();if(zone=='det')setZone('list');return}
+  if(key=='Enter'){e.preventDefault();if(zone=='list')setZone('det');else if(cur())activate(cur());return}
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];if(!m)return;e.preventDefault();
+  if(zone=='det'){const el=cur();
+    if(!el){if(m[1])det.scrollBy({top:m[1]*80,behavior:RM?'auto':'smooth'});else if(m[0]<0)setZone('list');return}
+    if(m[0]&&el.matches('.opt'))return cycle(el,m[0]);
+    const n=near(m[0],m[1]);if(n<0){if(m[0]<0)return setZone('list');return bounce(el,m[0]*4,m[1]*4)}
+    fi=n;mark();return}
+  if(m[0]){c=(c+m[0]+N)%N;focusCat(m[0])}
+  else{const n=k+m[1];if(n<0||n>=C[c].it.length)return bounce(list,0,-m[1]*6);k=n;focusItem()}};
+setPal(pal);focusCat(0);setZone('list');tv.focus();
+</script>

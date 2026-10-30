@@ -1,0 +1,18 @@
+<!-- Ícono de Veda Hub (fuente de icon0.png, 512x512): un hub con 6 nodos alrededor de "VH". Colores = paleta Rosé Pine del mockup. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#191724"/>
+  <circle cx="256" cy="256" r="175" fill="none" stroke="#26233a" stroke-width="8"/>
+  <g stroke="#c4a7e7" stroke-opacity=".5" stroke-width="10" stroke-linecap="round">
+    <line x1="256" y1="256" x2="256" y2="81"/><line x1="256" y1="256" x2="407.6" y2="168.5"/>
+    <line x1="256" y1="256" x2="407.6" y2="343.5"/><line x1="256" y1="256" x2="256" y2="431"/>
+    <line x1="256" y1="256" x2="104.4" y2="343.5"/><line x1="256" y1="256" x2="104.4" y2="168.5"/>
+  </g>
+  <g fill="#c4a7e7">
+    <circle cx="256" cy="81" r="28"/><circle cx="407.6" cy="343.5" r="28"/><circle cx="104.4" cy="343.5" r="28"/>
+  </g>
+  <g fill="#eb6f92">
+    <circle cx="407.6" cy="168.5" r="28"/><circle cx="256" cy="431" r="28"/><circle cx="104.4" cy="168.5" r="28"/>
+  </g>
+  <circle cx="256" cy="256" r="112" fill="#26233a" stroke="#c4a7e7" stroke-width="8"/>
+  <text x="256" y="256" dy=".35em" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="112" letter-spacing="-4"><tspan fill="#e0def4">V</tspan><tspan fill="#c4a7e7">H</tspan></text>
+</svg>

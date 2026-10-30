@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Veda Hub</title>
+<!-- ponytail: íconos Tabler desde CDN (sin red sólo faltan los íconos); embeberlos si molesta -->
+<link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel=stylesheet href=/hub.css>
+<!-- Partes con nombre: ver CLAUDE.md, "Glosario de UI". -->
+<div class=tv id=tv tabindex=0>
+  <div class=top><span class=brand>Veda<b>Hub</b></span><span class=addr id=addr hidden></span><span class=grow></span><span id=who></span></div>
+  <div class=track><div class=strip id=strip></div></div>
+  <div class=cols><div class=iwin><div class=ilist id=items></div></div><div class=det id=det></div></div>
+  <div class=sm id=hint></div>
+  <div id=toast></div>
+</div>
+<script src=/lib.js></script>
+<script src=/ra.js></script>
+<script src=/hub.js></script>
