@@ -58,7 +58,7 @@ curl 'http://127.0.0.1:8045/session?u=10000001'
 
 Your `User-Agent` is passed on, so RetroAchievements sees your app (for example `MyEmu/1.0.0 (PS5) rcheevos/12.5`), not Veda Hub. Without one, Veda Hub's own User-Agent is used.
 
-POSTs need the `X-VedaHub` header. RA Hub's `X-RAHub` is no longer accepted.
+POSTs need the `X-VedaHub` header. RA Hub's `X-RAHub` is still accepted, so apps built for RA Hub keep working.
 
 ```sh
 curl -X POST -H 'X-VedaHub: 1' -A 'MyEmu/1.0.0 (PS5)' --data 'r=login2&u=YourName&t=…' http://127.0.0.1:8045/dorequest
@@ -70,23 +70,21 @@ curl -X POST -H 'X-VedaHub: 1' -A 'MyEmu/1.0.0 (PS5)' --data 'r=login2&u=YourNam
 curl -o badge.png 'http://127.0.0.1:8045/badge?u=12345'
 ```
 
-**GBA cheats.** Returns a cheat file from [libretro-database](https://github.com/libretro/libretro-database)'s `cht/Nintendo - Game Boy Advance/` folder, as RetroArch `.cht` text. Pass its exact file name, URL-encoded:
+**Cheats.** Returns a cheat file from [libretro-database](https://github.com/libretro/libretro-database)'s `cht/` folder for a system, as RetroArch `.cht` text. Pass its exact file name, URL-encoded, and `s=gba` (the default), `gbc` or `gb` for `Nintendo - Game Boy Advance`, `Nintendo - Game Boy Color` or `Nintendo - Game Boy`:
 
 ```sh
 curl 'http://127.0.0.1:8045/cheats?f=Sonic%20Battle%20(World)%20(Code%20Breaker).cht'
+curl 'http://127.0.0.1:8045/cheats?s=gbc&f=Pokemon%20-%20Crystal%20Version%20(USA%2C%20Europe)%20(Game%20Genie).cht'
 ```
 
-Only `.cht` names from that folder are accepted (no paths). [GB5](https://github.com/DevVeda/gb5) uses this to refresh a game's cheats from its in-game menu.
+Only `.cht` names from those folders are accepted (no paths). [GB5](https://github.com/DevVeda/gb5) uses this to refresh a game's cheats from its in-game menu.
 
 **Veda Hub Test** (`vedahub-test.elf` in the release) is a reference client.
 
 ## Roadmap
 
 - **Online play:** link-cable play over the internet for GB, GBC and GBA. Modes: P2P, LAN, the official relay and private servers. You'll be able to host, join with a code, and see rooms from the servers you add (with pinned fingerprints).
-- **Future integrations (under study):**
-  - [Discord](https://discord.com): "Playing…" status.
-  - [Pretendo](https://pretendo.network): friends, presence and invites.
-  - Other gaming social networks.
+- **Future integrations (under study):** other gaming social networks.
 - **VedaBox:** cross-play with original hardware, so a real Game Boy / GBA can play with Veda Hub over the link cable.
 
 ## Build

@@ -96,7 +96,7 @@ code { font-family: ui-monospace, monospace; font-size: .9em; color: var(--ac); 
 .av { width: 5em; height: 5em; border-radius: 10px; border: 2px solid var(--ac); background: var(--pn); }
 .username { font-size: 1.6em; font-weight: 500; line-height: 1.1; word-break: break-word; }
 .motto { font-style: italic; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; margin: .8em 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: .5em; margin: .8em 0; }
 .tiles div { background: var(--bg); border-radius: 8px; padding: .5em; text-align: center; }
 .tiles b { display: block; font-size: 1.25em; font-weight: 500; color: var(--ac); }
 .np { border-left: 3px solid var(--ac); background: var(--bg); padding: .5em .8em; margin-bottom: .8em; }

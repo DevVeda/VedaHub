@@ -19,6 +19,8 @@ const api = {
   login: form => postForm('/login', form),
   saveKey: form => postForm('/key', form),
   logout: () => postForm('/logout', {}),
+  net: () => getJSON('/api/net'),
+  health: () => getJSON('/health'),
 };
 
 // ---------- Preferencias por perfil PS5 ----------
@@ -65,12 +67,52 @@ async function loadOverview(refresh) {
   if (current() === raItem) redraw();
 }
 
+// Mientras el elemento esté abierto, pide `load` cada 2 s y redibuja (sala actual, salud del hub).
+function live(item, load) {
+  item.data = null;
+  item.bind = () => { // redraw() la vuelve a llamar: `polling` evita lanzar dos bucles
+    if (item.polling) return;
+    item.polling = true;
+    const tick = async () => {
+      if (current() !== item) { item.polling = false; return; }
+      item.data = await load();
+      if (current() !== item) { item.polling = false; return; }
+      redraw();
+      setTimeout(tick, 2000);
+    };
+    tick();
+  };
+  return item;
+}
+const kv = (k, v) => `<div class=r><span class="grow m">${esc(k)}</span><span>${esc(v)}</span></div>`;
+
+const netItem = live({ i: 'users', n: () => t('room_now'), render() {
+  const d = netItem.data;
+  const head = `<div class=title>${esc(t('room_now'))}</div>`;
+  if (!d) return head + `<p class=m>${esc(t('loading'))}</p>`;
+  if (d.error || !d.listening) return head + `<p class=error>${esc(t('n_off'))}</p>`;
+  const role = { none: 'n_none', host: 'n_host', guest: 'n_guest' }[d.role] || 'n_none';
+  // Juego: título e icono (badge_name de RA) los manda GB5 al hostear; si no, sólo el sistema.
+  const game = d.role == 'none' ? '' : `<div class=r>${d.icon ? `<img class=img src="${MEDIA}/Images/${esc(d.icon)}.png" alt="">` : ''}` +
+    `<div class=grow>${esc(d.title || d.sys.toUpperCase())}<div class=sm>${esc(d.sys.toUpperCase())}</div></div></div>`;
+  return head + game + kv(t('n_state'), t(role)) +
+    (d.role == 'none' ? '' : kv(d.role == 'host' ? t('n_addr') : t('n_joined'), d.addr)) +
+    (d.players.length ? `<div class=h>${esc(t('n_players'))} · ${d.players.length}${d.max ? ' / ' + d.max : ''}</div>` + d.players.map(p =>
+      kv(`J${p.player + 1}`, p.name + (p.player == d.you ? ` (${t('n_you')})` : ''))).join('') : '') +
+    `<p class="m small">${esc(t('n_howto'))}</p>`;
+} }, api.net);
+
+const aboutItem = live({ i: 'info-circle', n: () => t('about'), render() {
+  const h = aboutItem.data;
+  const up = h?.uptime != null ? `${Math.floor(h.uptime / 3600)} h ${Math.floor(h.uptime / 60) % 60} min` : '…';
+  return `<div class=title>Veda Hub</div>` + kv(t('version'), st.version || '?') + kv(t('uptime'), up) +
+    kv(t('bus'), h ? t(h.net ? 'on' : 'off') : '…') + `<div class=r><code>/health</code><span class="grow"></span><code>/api/net</code></div>`;
+} }, api.health);
+
 const C = [
-  { n: 'c_social', i: 'users', it: [raItem,
-    { i: 'brand-discord', n: () => 'Discord', render: () => soon(t('soon_discord')) },
-    { i: 'world', n: () => 'Pretendo', render: () => soon(t('soon_pretendo')) }] },
-  { n: 'c_play', i: 'device-gamepad-2', it: [['list', 'rooms'], ['plus', 'host'], ['key', 'code'], ['home-signal', 'lan']]
-    .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_play')) })) },
+  { n: 'c_social', i: 'users', it: [raItem] },
+  { n: 'c_play', i: 'device-gamepad-2', it: [netItem, ...[['list', 'rooms'], ['plus', 'host'], ['key', 'code'], ['home-signal', 'lan']]
+    .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_play')) }))] },
   { n: 'c_servers', i: 'server', it: [['shield-check', 'relay'], ['plus', 'add']]
     .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_servers')) })) },
   { n: 'c_settings', i: 'settings', it: [
@@ -83,7 +125,8 @@ const C = [
         .map(([v, label]) => `<div class="r f radio${pref.get('start', '0') == v ? ' on' : ''}" data-v="${v}"><i class=dot></i><span class=grow>${esc(label)}</span></div>`).join('') },
     { i: 'code', n: () => t('apps'),
       render: () => `<div class=title>${esc(t('apps'))}</div><p class=m>${esc(t('apps_help'))}</p>` +
-        ['/session?u=<id>', 'POST /dorequest', '/badge?u=<badge>', '/cheats?f=<file>.cht'].map(x => `<div class=r><code>${esc(x)}</code></div>`).join('') },
+        ['/session?u=<id>', 'POST /dorequest', '/badge?u=<badge>', '/cheats?s=gba|gb|gbc&f=<file>.cht', '/health', '/api/net'].map(x => `<div class=r><code>${esc(x)}</code></div>`).join('') },
+    aboutItem,
   ] },
 ];
 
@@ -120,8 +163,10 @@ function focusCat(dir) {
   pref.set('last', c);
   k = 0;
   list.innerHTML = C[c].it.map((x, j) => `<div class=it data-j=${j}>${ico(x.i)}${esc(x.n())}</div>`).join('');
-  if (dir) anim(list, [{ opacity: 0, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }], 380);
   focusItem();
+  // La entrada lateral conserva el translateY de la fila ancla (si no, la lista salta arriba y vuelve a bajar).
+  const y = list.style.transform;
+  if (dir) anim(list, [{ opacity: 0, transform: `translateX(${dir * 24}px) ${y}` }, { opacity: 1, transform: y }], 380);
 }
 
 function focusItem() {

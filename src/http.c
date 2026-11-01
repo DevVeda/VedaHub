@@ -109,6 +109,7 @@ static void handle(int fd, int local) {
   char *q = strchr(path, '?');
   if(q) *q++ = 0;
   char *csrf = strcasestr(buf, "\r\nX-VedaHub:");
+  if(!csrf) csrf = strcasestr(buf, "\r\nX-RAHub:"); // GB5 y las apps de RA Hub mandan la cabecera vieja
   char ua[128] = "", *u = strcasestr(buf, "\r\nUser-Agent:");
   if(u && u < body) {
     u += 13;

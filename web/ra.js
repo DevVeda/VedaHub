@@ -47,7 +47,8 @@ const ra = {
 
   stats(s) {
     const rankLabel = s.Rank && s.TotalRanked ? t('top', Math.max(1, Math.ceil(s.Rank / s.TotalRanked * 100))) : t('rank');
-    return ra.tiles(ra.tile(num(s.TotalPoints), t('hc')), ra.tile(num(s.TotalTruePoints), t('rp')),
+    // RetroPoints (TotalTruePoints) sólo cuentan logros hardcore: quien juega en softcore los ve en TotalSoftcorePoints.
+    return ra.tiles(ra.tile(num(s.TotalPoints), t('hc')), ra.tile(num(s.TotalSoftcorePoints), t('sc')), ra.tile(num(s.TotalTruePoints), t('rp')),
       ra.tile(s.Rank ? '#' + num(s.Rank) : '—', rankLabel));
   },
 

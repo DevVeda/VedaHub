@@ -3,7 +3,7 @@
 Evolución de **RA Hub** (`../retroachievementssrv`, repo `DevVeda/rahub`): payload en segundo plano para PS5 con jailbreak, UI web servida por el propio payload (pestaña Media de la PS5, o `http://<ps5-ip>:<puerto>` desde otro dispositivo). Plan de migración y temas por investigar: `../retroachievementssrv/TODO.md`.
 
 Tres áreas:
-1. **Social:** integraciones de gaming social. Hoy solo RetroAchievements; Discord y Pretendo más adelante.
+1. **Social:** integraciones de gaming social. Hoy solo RetroAchievements; Pretendo (amigos e invitaciones) más adelante. Discord descartado: su Social SDK es binario cerrado y no corre en un payload.
 2. **Jugar online:** multijugador por link para GB / GBC / GBA (P2P, LAN, servidores relay o privados). El juego local (varios mandos en una PS5) lo cubre GB5, no VH.
 3. **Servidores:** los servidores que el usuario añadió, con huella fijada.
 
@@ -29,9 +29,10 @@ Comandos:
 
 Decisiones del port:
 - **Puerto 8045**, el mismo de RA Hub: las apps siguen usando `/session`, `/dorequest`, `/badge` y `/cheats` sin cambios.
+- **`/cheats?s=gb|gbc`** elige la carpeta de libretro-database de Game Boy / Game Boy Color (sin `s`, GBA como en RA Hub).
 - **Title ID:** `VDHB00001` (la app de prueba usa `VDHT00001`).
 - **Datos:** `/data/vedahub`.
-- **CSRF:** los POST exigen la cabecera `X-VedaHub`; `X-RAHub` ya no se acepta, así que GB5 tiene que actualizarse.
+- **CSRF:** los POST exigen la cabecera `X-VedaHub`; `X-RAHub` también se acepta, para GB5 y las apps de RA Hub.
 - **Migración desde RA Hub:**
   - Al arrancar, `/quit` también manda `X-RAHub`, para cerrar RA Hub si está ocupando el puerto.
   - Si un perfil no tiene sesión de VH, se usa la de `/data/rahub/session.<uid>` hasta que guarde una propia.
@@ -39,6 +40,13 @@ Decisiones del port:
 - **Payload Manager:** catálogo propio. Cada release sube `repo.json` (generado en `release.yml`) e `icons.json` (`pldmgr/icons.json`, icono 128 px desde `assets/icon.svg`). Los usuarios añaden `https://github.com/DevVeda/VedaHub/releases/latest/download/repo.json`.
 - **Paleta y pestaña al iniciar:** se guardan en `localStorage` por perfil PS5 (ponytail: pasarlas al servidor si deben seguir al perfil entre dispositivos).
 - **Mando:** teclas (flechas, Enter, Esc) y además Gamepad API (cruceta, ✕ y ○), sin duplicar pulsaciones.
+
+## Commits
+
+Formato Conventional Commits con ámbito: `tipo(ámbito): resumen` en minúsculas, sin punto final.
+- Tipos: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `style`, `perf`.
+- Ámbitos habituales: `net`, `ui`, `ra`, `api`, `build`, `release`, `docs`.
+- Cuerpo opcional con viñetas cuando el cambio toca varias cosas.
 
 ## Glosario de UI
 
@@ -85,7 +93,7 @@ Al entrar al detalle, el foco cae en el elemento activo si lo hay (la paleta o l
 
 ### Contenido de las categorías
 
-- **Social:** RetroAchievements · Amigos · Invitaciones · Discord (próximamente) · Pretendo (próximamente).
+- **Social:** RetroAchievements (Pretendo, en espera: plan en `TODO.md` §1).
   - **Overview RA**: el panel de detalle de RetroAchievements. Es el overview de RA Hub dentro del panel, con scroll, y tiene estas partes:
     - **Hero**: avatar, nombre, "miembro desde" y lema.
     - **Cifras**: Hardcore, RetroPoints y rank.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "util.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,6 +29,18 @@ int json_str(const char *js, const char *k, char *out, size_t n) {
     v = skip_space(v + 1);
     if(*v != '"') return 0;
     for(v++; *v && *v != '"' && i + 1 < n; v++) {
+      if(*v == '\\' && v[1] == 'u') { // \uXXXX -> UTF-8 (sólo BMP; mitades de surrogate y valores malos -> '?')
+        unsigned c = 0;
+        int k = 0;
+        for(; k < 4 && isxdigit((unsigned char)v[2 + k]); k++) c = c * 16 + (unsigned)(isdigit((unsigned char)v[2 + k]) ? v[2 + k] - '0' : (v[2 + k] | 32) - 'a' + 10);
+        if(k < 4) { out[i++] = '?'; v++; continue; }
+        v += 5;
+        if(c >= 0xd800 && c < 0xe000) c = '?';
+        if(c < 0x80) out[i++] = (char)c;
+        else if(c < 0x800 && i + 2 < n) out[i++] = (char)(0xc0 | c >> 6), out[i++] = (char)(0x80 | (c & 63));
+        else if(c >= 0x800 && i + 3 < n) out[i++] = (char)(0xe0 | c >> 12), out[i++] = (char)(0x80 | (c >> 6 & 63)), out[i++] = (char)(0x80 | (c & 63));
+        continue;
+      }
       if(*v == '\\' && v[1]) v++;
       out[i++] = *v;
     }

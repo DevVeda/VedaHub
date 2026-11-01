@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Veda Hub: guarda la sesión de RetroAchievements en la PS5 y se la da a otras apps.
 //   GET  /              página (web/hub.*), desde la PS5 o la red local: http://<ip-ps5>:8045
-//   GET  /api/state     {"lang","port","ip","user","key","ps5user"}: idioma (con archivo en web/lang) y si hay sesión / Web API Key
+//   GET  /api/state     {"lang","version","port","ip","user","key","ps5user"}: idioma (con archivo en web/lang) y si hay sesión / Web API Key
 //   GET  /lang/<x>.json textos de la página
+//   GET  /health        {"ok","version","uptime","net"}: ¿vive el hub? (VERSION, el archivo de la raíz)
+//   GET  /api/net       estado de la sala del netplay (src/net.c, net_status)
 //   GET  /api/overview  resumen del perfil (API web de RA, con caché); ?refresh=1 adelanta el resumen
 //   POST /login         u, p -> guarda usuario + token (nunca la contraseña)
 //   POST /key           k = Web API Key (vacía = quitarla)
 //   POST /logout        borra la sesión
 //   GET  /session       {"user","token","key"}  sólo desde 127.0.0.1 (apps en la misma PS5)
+// Además, en otro hilo, el bus de sala del netplay (src/net.c): :8046 para el emulador, :8047 para otros VH.
 #include "embed.h"
 #include "http.h"
 #include "lang.h"
+#include "net.h"
 #include "ps5.h"
 #include "ra.h"
 #include "util.h"
-#include <arpa/inet.h>
 #include <curl/curl.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -187,27 +188,31 @@ static struct ra_session session_copy(void) {
   return s;
 }
 
-// IP de la PS5 en la red local, para abrir el hub desde otro dispositivo. Un socket UDP "conectado" no
-// manda nada: sólo hace que el sistema elija la interfaz de salida. "" si no hay red.
-static void lan_ip(char *out, size_t n) {
-  *out = 0;
-  int s = socket(AF_INET, SOCK_DGRAM, 0);
-  struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(53) }, me;
-  socklen_t len = sizeof me;
-  inet_pton(AF_INET, "1.1.1.1", &a.sin_addr);
-  if(s >= 0 && !connect(s, (struct sockaddr *)&a, sizeof a) && !getsockname(s, (struct sockaddr *)&me, &len))
-    inet_ntop(AF_INET, &me.sin_addr, out, n);
-  if(s >= 0) close(s);
-}
-
 static void on_state(int fd) {
   char js[448], name[64], ip[16];
-  lan_ip(ip, sizeof ip);
+  net_lan_ip(ip, sizeof ip);
   follow_user();
   ps5_user(name, sizeof name);
   struct ra_session s = session_copy();
-  snprintf(js, sizeof js, "{\"lang\":\"%s\",\"port\":%d,\"ip\":\"%s\",\"user\":\"%s\",\"key\":%s,\"ps5user\":\"%s\"}", lang, PORT,
-           ip, s.user, s.key[0] ? "true" : "false", name);
+  snprintf(js, sizeof js, "{\"lang\":\"%s\",\"version\":\"%s\",\"port\":%d,\"ip\":\"%s\",\"user\":\"%s\",\"key\":%s,\"ps5user\":\"%s\"}",
+           lang, VH_VERSION, PORT, ip, s.user, s.key[0] ? "true" : "false", name);
+  http_json(fd, 200, js);
+}
+
+static time_t started; // para el uptime de /health
+
+// Para monitores y apps: ¿vive el hub? Sin datos de cuentas, se puede pedir desde la red.
+static void on_health(int fd) {
+  char js[160], net[128];
+  net_status(net, sizeof net);
+  snprintf(js, sizeof js, "{\"ok\":true,\"version\":\"%s\",\"uptime\":%ld,\"net\":%s}", VH_VERSION,
+           (long)(time(NULL) - started), strstr(net, "\"listening\":true") ? "true" : "false");
+  http_json(fd, 200, js);
+}
+
+static void on_net(int fd) {
+  char js[1024];
+  net_status(js, sizeof js);
   http_json(fd, 200, js);
 }
 
@@ -326,18 +331,24 @@ static void on_badge(int fd, const struct req *r) {
   free(b.d);
 }
 
-// El archivo de cheats de GBA de libretro-database con ese nombre (GB5 lo pide desde el menú del
-// juego para actualizar sus cheats). Sólo nombres de archivo .cht de esa carpeta. Sólo 127.0.0.1.
+// El archivo de cheats de libretro-database con ese nombre (GB5 lo pide desde el menú del juego para
+// actualizar sus cheats): s = gba (o nada), gb o gbc elige la carpeta. Sólo nombres de archivo .cht de esa
+// carpeta. Sólo 127.0.0.1.
 static void on_cheats(int fd, const struct req *r) {
-  char name[200] = "", url[700], err[256] = "";
+  char name[200] = "", sys[8] = "", url[700], err[256] = "";
   struct buf b;
   size_t n;
   if(!r->local) { http_error(fd, 403, "solo desde la PS5 (127.0.0.1)"); return; }
   if(!form_get(r->query, "f", name, sizeof name) || (n = strlen(name)) < 5 || strcmp(name + n - 4, ".cht") ||
      strchr(name, '/') || strchr(name, '\\') || strstr(name, "..")) { http_error(fd, 400, "archivo invalido"); return; }
+  form_get(r->query, "s", sys, sizeof sys);
+  const char *dir = !sys[0] || !strcmp(sys, "gba") ? "Nintendo%20-%20Game%20Boy%20Advance"
+                  : !strcmp(sys, "gbc") ? "Nintendo%20-%20Game%20Boy%20Color"
+                  : !strcmp(sys, "gb") ? "Nintendo%20-%20Game%20Boy" : NULL;
+  if(!dir) { http_error(fd, 400, "sistema invalido"); return; }
   char *e = curl_easy_escape(NULL, name, 0);
   if(!e) { http_error(fd, 500, "escape"); return; }
-  snprintf(url, sizeof url, "https://raw.githubusercontent.com/libretro/libretro-database/master/cht/Nintendo%%20-%%20Game%%20Boy%%20Advance/%s", e);
+  snprintf(url, sizeof url, "https://raw.githubusercontent.com/libretro/libretro-database/master/cht/%s/%s", dir, e);
   curl_free(e);
   long code = fetch(url, NULL, &b, err, sizeof err);
   if(code < 0) http_error(fd, 502, err);
@@ -348,6 +359,8 @@ static void on_cheats(int fd, const struct req *r) {
 static void route(int fd, const struct req *r) {
   if(http_asset(fd, r, assets, NASSETS) || lang_serve(fd, r)) return;
   if(req_is(r, "GET", "/api/state")) on_state(fd);
+  else if(req_is(r, "GET", "/health")) on_health(fd);
+  else if(req_is(r, "GET", "/api/net")) on_net(fd);
   else if(req_is(r, "GET", "/api/overview")) on_overview(fd, r);
   else if(req_is(r, "GET", "/session")) on_session(fd, r);
   else if(req_is(r, "POST", "/dorequest")) on_dorequest(fd, r);
@@ -359,8 +372,15 @@ static void route(int fd, const struct req *r) {
   else http_error(fd, 404, "no existe");
 }
 
+static void *net_thread(void *arg) {
+  (void)arg;
+  net_run(NET_LOCAL_PORT, NET_PEER_PORT);
+  return NULL;
+}
+
 int main(void) {
   signal(SIGPIPE, SIG_IGN);
+  started = time(NULL);
   curl_global_init(CURL_GLOBAL_DEFAULT);
   mkdir(DATA_DIR, 0755);
   lang = lang_pick(ps5_locale());
@@ -372,5 +392,7 @@ int main(void) {
   snprintf(port, sizeof port, "%d", PORT);
   lang_text(lang, "notify", msg, sizeof msg, "Veda Hub", port);
   ps5_notify(msg);
+  pthread_t nt; // bus de sala del netplay (docs/netplay.md)
+  if(pthread_create(&nt, NULL, net_thread, NULL) == 0) pthread_detach(nt);
   http_loop(s, route);
 }

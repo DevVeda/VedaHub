@@ -17,9 +17,11 @@ include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 
 # IP de la PS5 para install/run: make install PS5_HOST=…, o en config.mk (fuera de git): PS5_HOST := 192.168.x.x
 -include config.mk
+# Versión: la única fuente es el archivo VERSION (release.yml comprueba que coincide con el tag).
+VERSION := $(shell cat VERSION)
 need-host = $(if $(PS5_HOST),,$(error Falta la IP de la PS5: make $@ PS5_HOST=<ip> o ponla en config.mk))
 .DEFAULT_GOAL := all
-CFLAGS  := -Wall -O2 -Ibuild `$(PKG_CONFIG) --cflags libcurl`
+CFLAGS  := -Wall -O2 -Ibuild -DVH_VERSION='"$(VERSION)"' `$(PKG_CONFIG) --cflags libcurl`
 LDLIBS  := `$(PKG_CONFIG) --libs --static libcurl openssl` -lSceSystemService -lSceAppInstUtil -lSceUserService
 COMMON  := src/http.c src/ra.c src/ps5.c src/util.c src/lang.c
 HEADERS := $(wildcard src/*.h)
@@ -28,10 +30,10 @@ SHARED  := build/cacert.pem build/langs.h $(LANGS) web/common.css web/lib.js
 
 all: build/vedahub.elf build/vedahub-test.elf
 
-build/vedahub.elf: src/hub.c $(COMMON) $(HEADERS) $(SHARED) web/hub.html web/hub.css web/hub.js web/ra.js web/icons.js assets/icon0.png
-	$(CC) $(CFLAGS) src/hub.c $(COMMON) -o $@ $(LDLIBS)
+build/vedahub.elf: VERSION src/hub.c src/net.c $(COMMON) $(HEADERS) $(SHARED) web/hub.html web/hub.css web/hub.js web/ra.js web/icons.js assets/icon0.png
+	$(CC) $(CFLAGS) src/hub.c src/net.c $(COMMON) -o $@ $(LDLIBS)
 
-build/vedahub-test.elf: src/test_app.c $(COMMON) $(HEADERS) $(SHARED) web/test.html web/test.js assets/icon_test.png
+build/vedahub-test.elf: VERSION src/test_app.c $(COMMON) $(HEADERS) $(SHARED) web/test.html web/test.js assets/icon_test.png
 	$(CC) $(CFLAGS) src/test_app.c $(COMMON) -o $@ $(LDLIBS)
 
 # Idiomas: cada web/lang/<código>.json va dentro del ELF (ver src/lang.h). Para añadir uno basta con el archivo.
@@ -63,7 +65,15 @@ install-test: build/vedahub-test.elf
 	$(need-host)
 	$(UPLOAD) $< $(PLDMGR)/vedahub-test/vedahub-test.elf
 
+# vedanet: el bus de sala (src/net.c) para Mac/Linux, con el compilador del sistema. net-test lo prueba con dos instancias.
+HOSTCC ?= cc # macOS 27 con las CLT viejas: make build/vedanet HOSTCC="cc -isysroot $$(xcrun --show-sdk-path --sdk macosx26.5)"
+build/vedanet: VERSION src/vedanet.c src/net.c src/net.h src/util.c src/util.h
+	mkdir -p build && $(HOSTCC) -Wall -O2 -pthread -DVH_VERSION='"$(VERSION)"' src/vedanet.c src/net.c src/util.c -o $@
+
+net-test: build/vedanet
+	python3 tests/net_test.py build/vedanet
+
 clean:
 	rm -rf build
 
-.PHONY: all test run install install-test clean
+.PHONY: all test net-test run install install-test clean

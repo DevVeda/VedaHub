@@ -32,7 +32,7 @@ await useLang(lang);
 const d = {
   error: '',
   summary: {
-    Motto: 'hi <b>', MemberSince: '2013-05-01 00:00:00', TotalPoints: 12480, TotalTruePoints: 31902, Rank: 4616, TotalRanked: 45654,
+    Motto: 'hi <b>', MemberSince: '2013-05-01 00:00:00', TotalPoints: 12480, TotalSoftcorePoints: 777, TotalTruePoints: 31902, Rank: 4616, TotalRanked: 45654,
     RichPresenceMsg: 'Green Hill <x>', RichPresenceMsgDate: now,
     RecentlyPlayed: [{ GameID: 1, Title: 'Sonic', ConsoleName: 'Genesis', ImageIcon: '/Images/1.png', AchievementsTotal: 25 }],
     Awarded: { 1: { NumAchieved: 18, NumAchievedHardcore: 18, NumPossibleAchievements: 25 } },
@@ -46,8 +46,8 @@ const d = {
 };
 const html = ra.overview('Scott', d);
 const must = lang === 'es'
-  ? ['Jugando ahora', 'Últimos logros', 'Desbloqueado ✓', 'Dominados', 'Quiero jugar', '18 / 25 logros', 'Miembro desde 2013', 'id=logout']
-  : ['Playing now', 'Latest achievements', 'Unlocked ✓', 'Mastered', 'Want to play', '18 / 25 achievements', 'Member since 2013', 'id=logout'];
+  ? ['Jugando ahora', 'Últimos logros', 'Desbloqueado ✓', 'Dominados', 'Quiero jugar', '18 / 25 logros', 'Miembro desde 2013', 'id=logout', 'Puntos SC', '777']
+  : ['Playing now', 'Latest achievements', 'Unlocked ✓', 'Mastered', 'Want to play', '18 / 25 achievements', 'Member since 2013', 'id=logout', 'Softcore pts', '777'];
 for (const m of must) expect(html.includes(m), `falta "${m}"`);
 expect(!html.includes('<x>') && !html.includes('hi <b>') && html.includes('hi &#60;b&#62;'), 'texto de RA sin escapar');
 expect(html.indexOf('Newer') < html.indexOf('Ring'), 'logros fuera de orden');

@@ -36,7 +36,7 @@ long fetch_ua(const char *url, const char *post, const char *ua, struct buf *b, 
   if(!c) { snprintf(err, en, "curl_easy_init"); return -1; }
   curl_easy_setopt(c, CURLOPT_URL, url);
   if(post) curl_easy_setopt(c, CURLOPT_POSTFIELDS, post);
-  curl_easy_setopt(c, CURLOPT_USERAGENT, ua ? ua : "VedaHub/1.0.0 (PS5)");
+  curl_easy_setopt(c, CURLOPT_USERAGENT, ua ? ua : "VedaHub/" VH_VERSION " (PS5)");
   curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, ""); // gzip si RA lo da: menos tráfico para los dos
   curl_easy_setopt(c, CURLOPT_TIMEOUT, 20L);
   curl_easy_setopt(c, CURLOPT_CAINFO_BLOB, &ca);
