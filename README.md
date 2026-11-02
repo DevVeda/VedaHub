@@ -6,7 +6,7 @@ Veda Hub is a background payload. It runs a page in the PS5 Media tab, styled af
 
 <p align="center"><img src="assets/icon0.png" width="128" alt="Veda Hub icon"></p>
 
-<p align="center"><a href="https://ko-fi.com/T1K329H7HC"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
+<p align="center"><a href="https://ko-fi.com/DevVeda"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
 
 ## Highlights
 
