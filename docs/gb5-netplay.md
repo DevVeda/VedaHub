@@ -16,7 +16,10 @@ Para implementar en el repo de GB5. El protocolo con Veda Hub está en `docs/net
 
 ## 2. Sala (UI en el Veda Menu → MULTI → "Online")
 
-- [ ] **Hostear:** mandar `{"t":"host","sys":"gb","game":"<sha1 ROM>","max":<max_players del núcleo: 2 GB, 4 GBA>,"name":"<usuario RA o nick>","title":"<título>","icon":"<badge_name>"}`. `title` y `icon` salen de rcheevos (`rc_client_get_game_info()->title` y `->badge_name`); si el juego no está en RA, se omiten. VH contesta con la dirección (`addr`, por ejemplo `192.168.0.211:8047`); mostrarla para dársela al otro jugador.
+- [ ] **Hostear:** mandar `{"t":"host","sys":"gb","game":"<sha1 ROM>","max":<max_players del núcleo: 2 GB, 4 GBA>,"name":"<usuario RA o nick>","title":"<título>","icon":"<badge_name>"}`. `title` y `icon` salen de rcheevos (`rc_client_get_game_info()->title` y `->badge_name`). Si RA no identificó el juego, `icon` se omite y `title` sale de la **cabecera de la ROM**:
+  - GB/GBC: `0x134`, 16 bytes (11 en cartuchos CGB nuevos, cuando `0x143` es `0x80` o `0xC0`);
+  - GBA: `0xA0`, 12 bytes;
+  - ASCII hasta el primer `0x00`, sin espacios al final. Si queda vacío, se omite. VH contesta con la dirección (`addr`, por ejemplo `192.168.0.50:8047`); mostrarla para dársela al otro jugador.
 - [ ] **Unirse:** pedir la IP con el teclado de la PS5 y mandar `{"t":"join","addr":…,"sys":"gb","game":…,"name":…}`.
 - [ ] Mostrar quién está en la sala (`peer` / `gone`) y los errores:
   - `game`: otra ROM;

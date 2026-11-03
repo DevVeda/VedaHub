@@ -6,6 +6,8 @@ Veda Hub is a background payload. It runs a page in the PS5 Media tab, styled af
 
 <p align="center"><img src="assets/icon0.png" width="128" alt="Veda Hub icon"></p>
 
+<p align="center"><img src="docs/screenshots/retroachievements.png" width="49%" alt="RetroAchievements overview"> <img src="docs/screenshots/themes.png" width="49%" alt="Color themes"></p>
+
 <p align="center"><a href="https://ko-fi.com/DevVeda"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
 
 ## Highlights
@@ -79,11 +81,21 @@ curl 'http://127.0.0.1:8045/cheats?s=gbc&f=Pokemon%20-%20Crystal%20Version%20(US
 
 Only `.cht` names from those folders are accepted (no paths). [GB5](https://github.com/DevVeda/gb5) uses this to refresh a game's cheats from its in-game menu.
 
+**Online play (netplay bus).** Veda Hub is a room bus: it puts players in a room, gives each one a player number and forwards each emulator's data to the others without reading it. The lockstep and the game logic live in the emulator. Your emulator talks to its own Veda Hub over TCP on `127.0.0.1:8046`; each Veda Hub talks to the host's over `:8047` on the LAN. Protocol: [docs/netplay.md](docs/netplay.md). No emulator uses it yet.
+
+```sh
+curl 'http://127.0.0.1:8045/api/net'   # current room: role, game, address, players
+curl 'http://127.0.0.1:8045/health'    # {"ok":true,"version":"…","uptime":…,"net":true}
+```
+
+`make build/vedanet` builds the same bus for macOS or Linux, so you can test an emulator on a computer without a PS5.
+
 **Veda Hub Test** (`vedahub-test.elf` in the release) is a reference client.
 
 ## Roadmap
 
-- **Online play:** link-cable play over the internet for GB, GBC and GBA. Modes: P2P, LAN, the official relay and private servers. You'll be able to host, join with a code, and see rooms from the servers you add (with pinned fingerprints).
+- **Online play with GB5:** link-cable play for GB, GBC and GBA titles built with [GB5](https://github.com/DevVeda/gb5). The room bus is already in Veda Hub; GB5 support comes next, starting on your local network. **Online play → Current room** will show the game, the players and the address to share.
+- **Online play over the internet:** the official relay and private servers that GB5 ports can connect to, with pinned fingerprints (TLS). You'll be able to browse rooms, host, join with a `VEDA-XXXX` code and find rooms on your network automatically.
 - **Future integrations (under study):** other gaming social networks.
 - **VedaBox:** cross-play with original hardware, so a real Game Boy / GBA can play with Veda Hub over the link cable.
 

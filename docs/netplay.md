@@ -58,7 +58,7 @@ Mensajes que VH manda al emulador:
 
 | Mensaje | Cuándo |
 |---|---|
-| `{"t":"room","you":0,"addr":"192.168.0.211:8047"}` | sala creada (el host es el jugador 0) |
+| `{"t":"room","you":0,"addr":"192.168.0.50:8047"}` | sala creada (el host es el jugador 0) |
 | `{"t":"joined","you":1,"max":2,"title":"…","icon":"…"}` | unido a una sala (con los datos del juego del host) |
 | `{"t":"peer","player":1,"name":"Ana"}` | alguien entró |
 | `{"t":"gone","player":1}` | alguien salió |
