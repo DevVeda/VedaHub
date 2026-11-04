@@ -93,7 +93,8 @@ Al entrar al detalle, el foco cae en el elemento activo si lo hay (la paleta o l
 
 ### Contenido de las categorías
 
-- **Social:** RetroAchievements (Pretendo, en espera: plan en `TODO.md` §1).
+- **Social:** RetroAchievements y Amigos (Pretendo, en espera: plan en `TODO.md` §1).
+  - **Amigos**: los seguidos mutuos en RA (`/api/friends`) con su presencia de RA (`/api/friend?u=`), cada minuto mientras está abierto. "En VedaHub", Unirse e invitaciones esperan al servidor.
   - **Overview RA**: el panel de detalle de RetroAchievements. Es el overview de RA Hub dentro del panel, con scroll, y tiene estas partes:
     - **Hero**: avatar, nombre, "miembro desde" y lema.
     - **Cifras**: Hardcore, RetroPoints y rank.

@@ -67,8 +67,8 @@ async function loadOverview(refresh) {
   if (current() === raItem) redraw();
 }
 
-// Mientras el elemento esté abierto, pide `load` cada 2 s y redibuja (sala actual, salud del hub).
-function live(item, load) {
+// Mientras el elemento esté abierto, pide `load` cada `ms` y redibuja (sala actual, salud del hub, amigos).
+function live(item, load, ms = 2000) {
   item.data = null;
   item.bind = () => { // redraw() la vuelve a llamar: `polling` evita lanzar dos bucles
     if (item.polling) return;
@@ -78,12 +78,23 @@ function live(item, load) {
       item.data = await load();
       if (current() !== item) { item.polling = false; return; }
       redraw();
-      setTimeout(tick, 2000);
+      setTimeout(tick, ms);
     };
     tick();
   };
   return item;
 }
+// Social › Amigos: los seguidos mutuos en RA y su presencia (la que GB5 manda a RA).
+// ponytail: hasta 30 amigos, una consulta a RA por amigo y minuto; "en VedaHub" e invitaciones esperan al servidor.
+async function loadFriends() {
+  if (!st.user || !st.key) return { error: 'f_need' };
+  const f = await getJSON('/api/friends');
+  if (f.error) return f;
+  const mutual = (f.Results || []).filter(x => x.IsFollowingMe).slice(0, 30);
+  return { list: await Promise.all(mutual.map(x => getJSON('/api/friend?u=' + encodeURIComponent(x.User)))) };
+}
+const friendsItem = live({ i: 'user-heart', n: () => t('friends'), render: () => ra.friends(friendsItem.data) }, loadFriends, 60000);
+
 const kv = (k, v) => `<div class=r><span class="grow m">${esc(k)}</span><span>${esc(v)}</span></div>`;
 
 const netItem = live({ i: 'users', n: () => t('room_now'), render() {
@@ -110,7 +121,7 @@ const aboutItem = live({ i: 'info-circle', n: () => t('about'), render() {
 } }, api.health);
 
 const C = [
-  { n: 'c_social', i: 'users', it: [raItem] },
+  { n: 'c_social', i: 'users', it: [raItem, friendsItem] },
   { n: 'c_play', i: 'device-gamepad-2', it: [netItem, ...[['list', 'rooms'], ['plus', 'host'], ['key', 'code'], ['home-signal', 'lan']]
     .map(([i, n]) => ({ i, n: () => t(n), render: () => soon(t('soon_play')) }))] },
   { n: 'c_servers', i: 'server', it: [['shield-check', 'relay'], ['plus', 'add']]

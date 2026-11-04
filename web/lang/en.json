@@ -74,5 +74,10 @@
   "uptime": "Uptime",
   "bus": "Netplay bus",
   "on": "Running",
-  "off": "Off"
+  "off": "Off",
+  "friends": "Friends",
+  "f_on": "Playing now",
+  "f_off": "Offline",
+  "f_help": "Your friends are the people you follow on RetroAchievements who follow you back. Add them at",
+  "f_need": "Sign in at Social › RetroAchievements and add your Web API Key to see your friends."
 }

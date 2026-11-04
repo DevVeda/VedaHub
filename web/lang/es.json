@@ -74,5 +74,10 @@
   "uptime": "Tiempo encendido",
   "bus": "Bus de netplay",
   "on": "Activo",
-  "off": "Apagado"
+  "off": "Apagado",
+  "friends": "Amigos",
+  "f_on": "Jugando ahora",
+  "f_off": "Desconectados",
+  "f_help": "Tus amigos son quienes te siguen en RetroAchievements y a los que sigues. Se añaden en",
+  "f_need": "Inicia sesión en Social › RetroAchievements y pon tu Web API Key para ver a tus amigos."
 }

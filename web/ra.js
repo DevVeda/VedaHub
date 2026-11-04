@@ -52,10 +52,23 @@ const ra = {
       ra.tile(s.Rank ? '#' + num(s.Rank) : '—', rankLabel));
   },
 
-  // Sólo si RA lo actualizó hace poco: si no, es de una partida vieja.
+  // Presencia sólo si RA la actualizó hace poco: si no, es de una partida vieja.
+  fresh: s => !!s.RichPresenceMsg && Date.now() - utc(s.RichPresenceMsgDate) < 15 * 60000,
   nowPlaying(s) {
-    const fresh = s.RichPresenceMsg && Date.now() - utc(s.RichPresenceMsgDate) < 15 * 60000;
-    return fresh ? `<div class=np><div class=sm>${esc(t('now'))}</div>${esc(s.RichPresenceMsg)}</div>` : '';
+    return ra.fresh(s) ? `<div class=np><div class=sm>${esc(t('now'))}</div>${esc(s.RichPresenceMsg)}</div>` : '';
+  },
+
+  // Social › Amigos. d = null (cargando), { error } o { list: resúmenes de RA de los amigos }.
+  friends(d) {
+    const head = `<div class=title>${esc(t('friends'))}</div>`;
+    if (!d) return head + `<p class=m>${esc(t('loading'))}</p>`;
+    if (d.error) return head + ra.error(t(d.error));
+    const when = s => utc(s.RichPresenceMsgDate) || 0;
+    const list = d.list.filter(s => s.User).sort((a, b) => when(b) - when(a));
+    const row = s => ra.row(s.UserPic || `/UserPic/${s.User}.png`, s.User,
+      [s.LastGame?.Title, ra.fresh(s) && s.RichPresenceMsg].filter(Boolean).join(' · '), { right: ra.fresh(s) ? '' : ago(s.RichPresenceMsgDate) });
+    return head + ra.list(t('f_on'), list.filter(ra.fresh).map(row)) + ra.list(t('f_off'), list.filter(s => !ra.fresh(s)).map(row)) +
+      `<p class="m small">${esc(t('f_help'))} <a class=f href="https://retroachievements.org" target=_blank rel=noopener>retroachievements.org</a></p>`;
   },
 
   awards(a) {

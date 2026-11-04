@@ -53,6 +53,15 @@ expect(!html.includes('<x>') && !html.includes('hi <b>') && html.includes('hi &#
 expect(html.indexOf('Newer') < html.indexOf('Ring'), 'logros fuera de orden');
 expect(ra.login('').includes('login-form') && ra.key('').includes('key-form'), 'faltan los formularios');
 expect(ra.overview('Scott', null).includes(t('loading')), 'falta "cargando"');
+// Amigos: con presencia reciente van a "Jugando ahora"; el resto a "Desconectados", el más reciente primero.
+const fh = ra.friends({ list: [
+  { User: 'Old', RichPresenceMsg: 'x', RichPresenceMsgDate: '2020-01-01 00:00:00' },
+  { User: 'Ana', RichPresenceMsg: 'Route <1>', RichPresenceMsgDate: now, LastGame: { Title: 'Emerald' } },
+  { User: 'Kai', RichPresenceMsg: 'y', RichPresenceMsgDate: '2024-01-01 00:00:00' },
+  { error: 'no existe' } ] });
+expect(fh.indexOf('Ana') < fh.indexOf(t('f_off')) && fh.indexOf(t('f_off')) < fh.indexOf('Kai') && fh.indexOf('Kai') < fh.indexOf('Old'), 'amigos fuera de su grupo');
+expect(fh.includes('Emerald · Route &#60;1&#62;') && !fh.includes('Route <1>'), 'presencia del amigo');
+expect(ra.friends({ error: 'f_need' }).includes(t('f_need')), 'amigos sin key');
 
 // ---------- App de prueba ----------
 const on = await load('web/test.js', { '/api/state': { lang, user: 'Scott' } });

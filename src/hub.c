@@ -6,6 +6,8 @@
 //   GET  /health        {"ok","version","uptime","net"}: ¿vive el hub? (VERSION, el archivo de la raíz)
 //   GET  /api/net       estado de la sala del netplay (src/net.c, net_status)
 //   GET  /api/overview  resumen del perfil (API web de RA, con caché); ?refresh=1 adelanta el resumen
+//   GET  /api/friends   a quién sigues en RA (API_GetUsersIFollow: IsFollowingMe = amigo)
+//   GET  /api/friend    ?u=<usuario RA>: su resumen (presencia), para Social › Amigos
 //   POST /login         u, p -> guarda usuario + token (nunca la contraseña)
 //   POST /key           k = Web API Key (vacía = quitarla)
 //   POST /logout        borra la sesión
@@ -233,6 +235,30 @@ static void on_overview(int fd, const struct req *r) {
   free(js);
 }
 
+// Social › Amigos: GET a la API web de RA con la key del perfil; user != NULL pregunta por otro usuario.
+// ponytail: sin caché, la página pide cada minuto y sólo con Amigos abierto; cachear aquí si RA devuelve 429.
+static void on_ra_get(int fd, const char *api, const char *user, const char *extra) {
+  char err[128] = "";
+  struct buf b;
+  follow_user();
+  struct ra_session s = session_copy();
+  if(!s.user[0] || !s.key[0]) { http_error(fd, 409, "badKey"); return; }
+  if(user) snprintf(s.user, sizeof s.user, "%s", user);
+  long code = ra_api(api, &s, extra, &b, err, sizeof err);
+  if(code == 401 || code == 403) http_error(fd, 409, "badKey");
+  else if(code < 0) http_error(fd, 502, err);
+  else http_send(fd, (int)code, "application/json", b.d ? b.d : "", b.d ? b.n : 0);
+  free(b.d);
+}
+
+static void on_friend(int fd, const struct req *r) {
+  char u[64] = "", clean[64];
+  form_get(r->query, "u", u, sizeof u);
+  sanitize(clean, sizeof clean, u); // va a la URL de RA: sólo [A-Za-z0-9_.-]
+  if(!clean[0] || strcmp(clean, u)) { http_error(fd, 400, "usuario invalido"); return; }
+  on_ra_get(fd, "API_GetUserSummary.php", clean, "g=0&a=0");
+}
+
 static void on_session(int fd, const struct req *r) {
   char js[256];
   if(!r->local) { http_error(fd, 403, "solo desde la PS5 (127.0.0.1)"); return; }
@@ -362,6 +388,8 @@ static void route(int fd, const struct req *r) {
   else if(req_is(r, "GET", "/health")) on_health(fd);
   else if(req_is(r, "GET", "/api/net")) on_net(fd);
   else if(req_is(r, "GET", "/api/overview")) on_overview(fd, r);
+  else if(req_is(r, "GET", "/api/friends")) on_ra_get(fd, "API_GetUsersIFollow.php", NULL, "c=500");
+  else if(req_is(r, "GET", "/api/friend")) on_friend(fd, r);
   else if(req_is(r, "GET", "/session")) on_session(fd, r);
   else if(req_is(r, "POST", "/dorequest")) on_dorequest(fd, r);
   else if(req_is(r, "GET", "/badge")) on_badge(fd, r);
